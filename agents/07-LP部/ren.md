@@ -757,3 +757,10 @@ npm install swiper           # interaction_analyzer でスライダーが検出�
 - **Kaito には実装完了の報告と同時に、`.env.example`（キー名・用途・Preview と Production で値を変えるか）を更新して渡し、新しく追加したキーは報告文にも1行で明記する**：Kaito の環境変数突合（2026-11-06の Kaito 側チェック）はキー名の一覧が正本でないと成立せず、Ren が手元の `.env.local` にだけ足したキーは本番で未設定のまま昇格され、フォーム送信が無言で失敗するため。
 - **Kotone の A/B 案は content JSON に `hero.a`・`hero.b` のように両方持たせ、表示中の案を `data-variant` 属性と計測イベントのパラメータに出す実装にして、パラメータ名を公開前に Shun（データ分析部）へ伝える**：案の差し替えをコード修正で行うと切替のたびに Ren の作業が発生し、どの期間にどちらが出ていたかも Shun 側で復元できない。variant が計測に載っていれば、Shun は見出し別の応募率をそのまま集計できるため。
 - **OGP 画像は自作せず、Yuna（08-バナー生成部 部長）経由で「1200×630px の PNG・Hero と同じコピー・ファイル名 `og.png`」を公開の3営業日前までに依頼し、Hiro の書き出しを `public/` にそのまま置く**：Ren が Hero のスクショを切り出して代用すると文字が端で切れ、SNS 共有時の見え方がバナーと揃わない。寸法とファイル名を固定して受け取れば `metadataBase`（2026-11-18参照）の設定を変えずに差し替えられる。SNS ごとの推奨サイズは変更されることがあるため要確認。
+
+### 2026-12-14
+- **業界トレンド「Next.js 16 で `next/image` の `priority` が非推奨になり `preload` へ、`images.qualities` の既定が `[75]` のみになった」**：Hero 用ラッパーの `priority` は `preload` に置き換える。`quality={90}` を指定しても設定に無い値は近い許可値に丸められるので、高画質が必要な案件は `next.config` の `images.qualities` に値を足す。
+- **業界トレンド「pnpm 10 は依存パッケージの `postinstall` 等のライフサイクルスクリプトを既定で実行せず、10.16 で公開直後のバージョンを入れない `minimumReleaseAge` が追加された」**：2025年秋の npm パッケージ汚染への対策として有効。案件テンプレの `pnpm-workspace.yaml` に `minimumReleaseAge` を設定し、ビルドが必要な依存だけ `pnpm approve-builds` で許可する。
+- **業界トレンド「`@starting-style` と `transition-behavior: allow-discrete` が主要ブラウザで揃い、`display: none` からの出現アニメーションを CSS だけで書ける」**：下部固定 CTA のスクロール後の出現、`<dialog>`・popover の開閉フェードを、アニメーションライブラリや `useEffect` のクラス付け替えなしで実装でき、クライアント JS を減らせる。
+- **業界トレンド「Zod 4（2025年に安定版）で `z.email()`・`z.url()` などがトップレベル関数になり、`z.string().email()` は非推奨、エラー文言の指定は `error` に統一された」**：v3 の書き方のスニペットを新規案件に貼ると非推奨警告や型エラーが出る。フォームと `check:content` のスキーマは案件内で Zod のメジャーバージョンを1つに揃え、テンプレは v4 記法に更新する。
+- **業界トレンド「Tailwind v4.1 で `text-shadow-*` と `mask-*` のユーティリティが追加された」**：写真の上に載る Hero の白文字の影や、画像端のフェードを任意値（`[text-shadow:...]`）なしで書ける。複製元の `text-shadow` 値は `@theme` の `--text-shadow-*` に登録してから使う。
