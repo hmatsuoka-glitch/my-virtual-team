@@ -764,3 +764,9 @@ npm install swiper           # interaction_analyzer でスライダーが検出�
 - **業界トレンド「`@starting-style` と `transition-behavior: allow-discrete` が主要ブラウザで揃い、`display: none` からの出現アニメーションを CSS だけで書ける」**：下部固定 CTA のスクロール後の出現、`<dialog>`・popover の開閉フェードを、アニメーションライブラリや `useEffect` のクラス付け替えなしで実装でき、クライアント JS を減らせる。
 - **業界トレンド「Zod 4（2025年に安定版）で `z.email()`・`z.url()` などがトップレベル関数になり、`z.string().email()` は非推奨、エラー文言の指定は `error` に統一された」**：v3 の書き方のスニペットを新規案件に貼ると非推奨警告や型エラーが出る。フォームと `check:content` のスキーマは案件内で Zod のメジャーバージョンを1つに揃え、テンプレは v4 記法に更新する。
 - **業界トレンド「Tailwind v4.1 で `text-shadow-*` と `mask-*` のユーティリティが追加された」**：写真の上に載る Hero の白文字の影や、画像端のフェードを任意値（`[text-shadow:...]`）なしで書ける。複製元の `text-shadow` 値は `@theme` の `--text-shadow-*` に登録してから使う。
+
+### 2026-12-15
+- **差し戻しの修正と新規セクションの実装が重なる時は、ブランチを切り替えず `git worktree add ../案件名-fix ブランチ名` で別ディレクトリに展開し、それぞれで `next dev` を別ポートで動かす**：ブランチを切り替えると、作業中の変更の退避と `.next` キャッシュの作り直しが毎回発生する。worktree なら実装途中の状態を残したまま修正に入れ、pnpm（2026-11-17参照）なら追加分の `node_modules` もストアからのリンクで済む。
+- **Mia やクライアントへ渡す Preview URL は、デプロイごとに変わる URL でなく、ブランチ単位で固定される URL（`プロジェクト名-git-ブランチ名-チーム名.vercel.app` の形式）にする**：push のたびに URL を貼り直すと、Mia のテストの baseURL や Akari がクライアントへ送った確認リンクが古いデプロイを指したままになる。ブランチ URL なら常にそのブランチの最新を指す。URL の形式・長いブランチ名の切り詰め・Deployment Protection との関係は Vercel 公式で要確認。
+- **差し戻しの修正は push する前に、Mia の差分レポートにあるテスト名を `npx playwright test --grep "テスト名"` で手元の本番ビルド（`next build && next start`）に対して1回実行する**：直したつもりで push すると、Preview のビルドと Mia の再QA を待ってから再度の差し戻しを受けることになり、1往復が長い。正式な合否は Preview での Mia の判定（Mia 2026-11-11）だが、明らかな直し漏れは push 前に落とせる。スクショ比較は Mia と同じ Docker イメージ（Mia 2026-11-17）で実行しないと微小な差分が出る。
+- **複製元やクライアントから受け取った SVG アイコンは1個ずつ手で整形せず、`svgo` で一括最適化し、`fill`・`stroke` の固定色を `currentColor` に置き換えるスクリプトを通してから `components/icons` に置く**：固定色のままだと、hover 色や配色の変更のたびに SVG を開いて直すことになる。`currentColor` にしておけば、iro のトークン変更が文字色のクラスだけで反映される。多色のロゴやイラストは置き換えの対象から外す。
